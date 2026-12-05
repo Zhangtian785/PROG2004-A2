@@ -1,0 +1,362 @@
+
+================================================================
+PART 1 - Modelling the park's people
+================================================================
+
+-- Creating staff and visitors
+  Staff [id=101, name=Dana Whitfield, age=34, role=Ride Supervisor]
+  Staff [id=501, name=Marcus Lee, age=29, role=Attractions Assistant]
+  Visitor [id=1001, name=Alice Nguyen, age=24, ticket=Day Pass]
+  Visitor [id=1002, name=Ben Carter, age=17, ticket=Season Pass]
+  Visitor [id=1003, name=Chen Wei, age=42, ticket=Day Pass]
+  Visitor [id=1004, name=Dara Okafor, age=31, ticket=Day Pass]
+
+-- Ordering the visitors by age
+  In the order they were created:
+    Visitor [id=1001, name=Alice Nguyen, age=24, ticket=Day Pass]
+    Visitor [id=1002, name=Ben Carter, age=17, ticket=Season Pass]
+    Visitor [id=1003, name=Chen Wei, age=42, ticket=Day Pass]
+    Visitor [id=1004, name=Dara Okafor, age=31, ticket=Day Pass]
+  After Collections.sort(group) - youngest first:
+    Visitor [id=1002, name=Ben Carter, age=17, ticket=Season Pass]
+    Visitor [id=1001, name=Alice Nguyen, age=24, ticket=Day Pass]
+    Visitor [id=1004, name=Dara Okafor, age=31, ticket=Day Pass]
+    Visitor [id=1003, name=Chen Wei, age=42, ticket=Day Pass]
+
+-- The objects protect themselves against invalid data
+  A visitor with id -7, a blank name and age 200 was rejected: id must be a positive number, was -7
+
+-- The same person is recognised even in a different object
+  alice.equals(aliceAgain), a separate object with id 1001: true
+  alice.equals(ben): false
+
+================================================================
+PART 2 - Modelling the park's attractions and their capabilities
+================================================================
+
+-- One ride, one show and one toilet
+  Ride Thunder Coaster (R1) [capacityPerCycle=3, operator=none, waiting=0, served=0, cyclesRun=0] [underInspection=false, lastInspection=no inspection recorded yet]
+  Show Dolphin Splash (S1) [capacityPerCycle=6, operator=none, waiting=0, served=0, cyclesRun=0]
+  Toilet T1 (beside the main gate) [underInspection=false, lastInspection=no inspection recorded yet]
+
+-- Assigning and then removing an operator
+  Priya Raman is now operating Ride Thunder Coaster (R1).
+  operator of Ride Thunder Coaster (R1): Priya Raman (Ride Supervisor)
+  Priya Raman stopped operating Ride Thunder Coaster (R1).
+  operator after removal: none
+
+-- A ride cannot be used while it is being inspected
+  Priya Raman is now operating Ride Thunder Coaster (R1).
+  Chloe Adams (2001) joined the line of Ride Thunder Coaster (R1); 1 waiting.
+  Diego Santos (2002) joined the line of Ride Thunder Coaster (R1); 2 waiting.
+  Priya Raman started the inspection of Ride Thunder Coaster (R1) - the object is now closed.
+  under inspection: true
+  [REFUSED] Ride Thunder Coaster (R1) did not run a cycle: it is closed for a safety inspection.
+  visitors served while the ride was closed: 0
+  Priya Raman completed the inspection of Ride Thunder Coaster (R1) with result: Passed - brakes and restraints checked - the object is reopened.
+  under inspection: false
+  last inspection result: Passed - brakes and restraints checked
+  the same ride can now run a cycle:
+  [CYCLE] Ride Thunder Coaster (R1) ran cycle 1 and served 2 visitor(s): Chloe Adams (2001), Diego Santos (2002); 0 still waiting.
+
+-- A toilet is inspected through exactly the same contract
+  Priya Raman started the inspection of Toilet T1 (beside the main gate) - the object is now closed.
+  [check] Toilet T1 (beside the main gate) reports under inspection = true
+  Priya Raman completed the inspection of Toilet T1 (beside the main gate) with result: Passed - no faults found - the object is reopened.
+  toilet under inspection: false
+  last inspection result: Passed - no faults found
+
+-- A show is not inspectable, and the design says so
+  Show Dolphin Splash (S1) does not implement Inspectable - there is no machinery to check, so staff cannot be asked to inspect it.
+
+================================================================
+PART 3 - Managing the waiting line
+================================================================
+  Owen Brooks is now operating Ride Sunset Ferris Wheel (R2).
+
+-- Four visitors join the line in the order they arrive
+  Ella Novak (3001) joined the line of Ride Sunset Ferris Wheel (R2); 1 waiting.
+  Farid Haddad (3002) joined the line of Ride Sunset Ferris Wheel (R2); 2 waiting.
+  Grace Lim (3003) joined the line of Ride Sunset Ferris Wheel (R2); 3 waiting.
+  Hugo Petit (3004) joined the line of Ride Sunset Ferris Wheel (R2); 4 waiting.
+  Waiting line of Ride Sunset Ferris Wheel (R2) (4 visitor(s)):
+    1. Ella Novak (id 3001, age 19)
+    2. Farid Haddad (id 3002, age 35)
+    3. Grace Lim (id 3003, age 27)
+    4. Hugo Petit (id 3004, age 8)
+
+-- The visitor who has waited longest is served next
+  Ella Novak (3001) left the line of Ride Sunset Ferris Wheel (R2) to be served.
+  next to be served: Ella Novak
+  Waiting line of Ride Sunset Ferris Wheel (R2) (3 visitor(s)):
+    1. Farid Haddad (id 3002, age 35)
+    2. Grace Lim (id 3003, age 27)
+    3. Hugo Petit (id 3004, age 8)
+
+-- Serving the rest of the line
+  Farid Haddad (3002) left the line of Ride Sunset Ferris Wheel (R2) to be served.
+  Grace Lim (3003) left the line of Ride Sunset Ferris Wheel (R2) to be served.
+  Hugo Petit (3004) left the line of Ride Sunset Ferris Wheel (R2) to be served.
+  Waiting line of Ride Sunset Ferris Wheel (R2): empty.
+
+-- Asking for a visitor when the line is already empty
+  ! The line of Ride Sunset Ferris Wheel (R2) is empty - nobody to serve.
+
+================================================================
+PART 4 - Building and ordering the visit history
+================================================================
+  Ines Moreau is now operating Ride Canyon Rapids (R3).
+
+-- Recording five visits, three of them by visitors named Amelia Ford
+  Amelia Ford (4001) was added to the visit history of Ride Canyon Rapids (R3); history size 1.
+  Nikhil Rao (4002) was added to the visit history of Ride Canyon Rapids (R3); history size 2.
+  Amelia Ford (4003) was added to the visit history of Ride Canyon Rapids (R3); history size 3.
+  Sofia Marino (4004) was added to the visit history of Ride Canyon Rapids (R3); history size 4.
+  Amelia Ford (4005) was added to the visit history of Ride Canyon Rapids (R3); history size 5.
+
+-- Checking whether a visitor already appears in the history
+  hasVisited(Amelia Ford, id 4003): true
+  hasVisited(Amelia Ford, id 4003) passing a different object with the same id: true
+  hasVisited(Tom Reyes, id 4999): false
+
+-- How many visits have been recorded
+  history size: 5
+
+-- The history ordered by age
+  Visit history of Ride Canyon Rapids (R3) ordered by age:
+    1. Visitor [id=4004, name=Sofia Marino, age=12, ticket=Day Pass]
+    2. Visitor [id=4002, name=Nikhil Rao, age=19, ticket=Day Pass]
+    3. Visitor [id=4003, name=Amelia Ford, age=27, ticket=Day Pass]
+    4. Visitor [id=4001, name=Amelia Ford, age=34, ticket=Day Pass]
+    5. Visitor [id=4005, name=Amelia Ford, age=41, ticket=Day Pass]
+
+-- The history ordered by name, and by id when the names are equal
+  Visit history of Ride Canyon Rapids (R3) ordered by name, then by id:
+    1. Visitor [id=4001, name=Amelia Ford, age=34, ticket=Day Pass]
+    2. Visitor [id=4003, name=Amelia Ford, age=27, ticket=Day Pass]
+    3. Visitor [id=4005, name=Amelia Ford, age=41, ticket=Day Pass]
+    4. Visitor [id=4002, name=Nikhil Rao, age=19, ticket=Day Pass]
+    5. Visitor [id=4004, name=Sofia Marino, age=12, ticket=Day Pass]
+
+================================================================
+PART 5 - Operating an attraction
+================================================================
+  Jonas Weber is now operating Ride Sky Drop (R4).
+  Queued Visitor 1 (5001) joined the line of Ride Sky Drop (R4); 1 waiting.
+  Queued Visitor 2 (5002) joined the line of Ride Sky Drop (R4); 2 waiting.
+  Queued Visitor 3 (5003) joined the line of Ride Sky Drop (R4); 3 waiting.
+  Queued Visitor 4 (5004) joined the line of Ride Sky Drop (R4); 4 waiting.
+  Queued Visitor 5 (5005) joined the line of Ride Sky Drop (R4); 5 waiting.
+
+-- A ride serving two cycles of two visitors each
+  before: Ride Sky Drop (R4) [capacityPerCycle=2, operator=Jonas Weber, waiting=5, served=0, cyclesRun=0] [underInspection=false, lastInspection=no inspection recorded yet]
+  [CYCLE] Ride Sky Drop (R4) ran cycle 1 and served 2 visitor(s): Queued Visitor 1 (5001), Queued Visitor 2 (5002); 3 still waiting.
+  [CYCLE] Ride Sky Drop (R4) ran cycle 2 and served 2 visitor(s): Queued Visitor 3 (5003), Queued Visitor 4 (5004); 1 still waiting.
+  after:  Ride Sky Drop (R4) [capacityPerCycle=2, operator=Jonas Weber, waiting=1, served=4, cyclesRun=2] [underInspection=false, lastInspection=no inspection recorded yet]
+  Waiting line of Ride Sky Drop (R4) (1 visitor(s)):
+    1. Queued Visitor 5 (id 5005, age 25)
+  Visit history of Ride Sky Drop (R4) ordered by age:
+    1. Visitor [id=5001, name=Queued Visitor 1, age=21, ticket=Day Pass]
+    2. Visitor [id=5002, name=Queued Visitor 2, age=22, ticket=Day Pass]
+    3. Visitor [id=5003, name=Queued Visitor 3, age=23, ticket=Day Pass]
+    4. Visitor [id=5004, name=Queued Visitor 4, age=24, ticket=Day Pass]
+
+-- A ride refuses to run, and says why: no operator
+  Keira Doyle (5101) joined the line of Ride Twister (R5); 1 waiting.
+  [REFUSED] Ride Twister (R5) did not run a cycle: no staff member is operating it.
+
+-- A ride refuses to run, and says why: nobody is waiting
+  Jonas Weber is now operating Ride Ghost Train (R6).
+  [REFUSED] Ride Ghost Train (R6) did not run a cycle: nobody is waiting in the line.
+
+-- A ride refuses to run, and says why: it is closed for inspection
+  Jonas Weber is now operating Ride Loop Coaster (R7).
+  Luca Bianchi (5102) joined the line of Ride Loop Coaster (R7); 1 waiting.
+  Jonas Weber started the inspection of Ride Loop Coaster (R7) - the object is now closed.
+  [REFUSED] Ride Loop Coaster (R7) did not run a cycle: it is closed for a safety inspection.
+  Jonas Weber completed the inspection of Ride Loop Coaster (R7) with result: Passed - track bolts checked - the object is reopened.
+  once the inspection is finished the ride runs again:
+  [CYCLE] Ride Loop Coaster (R7) ran cycle 1 and served 1 visitor(s): Luca Bianchi (5102); 0 still waiting.
+
+-- A show still needs an operator, but not an audience
+  [REFUSED] Show Stunt Spectacular (S2) did not run a cycle: no staff member is operating it.
+  Jonas Weber is now operating Show Stunt Spectacular (S2).
+  now that it is staffed, the show runs to an empty house:
+  [CYCLE] Show Stunt Spectacular (S2) ran cycle 1 to an empty house - 0 visitors served.
+  Audience Member 1 (5201) joined the line of Show Stunt Spectacular (S2); 1 waiting.
+  Audience Member 2 (5202) joined the line of Show Stunt Spectacular (S2); 2 waiting.
+  Audience Member 3 (5203) joined the line of Show Stunt Spectacular (S2); 3 waiting.
+  Audience Member 4 (5204) joined the line of Show Stunt Spectacular (S2); 4 waiting.
+  Audience Member 5 (5205) joined the line of Show Stunt Spectacular (S2); 5 waiting.
+  Audience Member 6 (5206) joined the line of Show Stunt Spectacular (S2); 6 waiting.
+  [CYCLE] Show Stunt Spectacular (S2) ran cycle 2 and served 4 visitor(s): Audience Member 1 (5201), Audience Member 2 (5202), Audience Member 3 (5203), Audience Member 4 (5204); 2 still waiting.
+  [CYCLE] Show Stunt Spectacular (S2) ran cycle 3 and served 2 visitor(s): Audience Member 5 (5205), Audience Member 6 (5206); 0 still waiting.
+  after: Show Stunt Spectacular (S2) [capacityPerCycle=4, operator=Jonas Weber, waiting=0, served=6, cyclesRun=3]
+  Visit history of Show Stunt Spectacular (S2) ordered by age:
+    1. Visitor [id=5201, name=Audience Member 1, age=19, ticket=Day Pass]
+    2. Visitor [id=5202, name=Audience Member 2, age=20, ticket=Day Pass]
+    3. Visitor [id=5203, name=Audience Member 3, age=21, ticket=Day Pass]
+    4. Visitor [id=5204, name=Audience Member 4, age=22, ticket=Day Pass]
+    5. Visitor [id=5205, name=Audience Member 5, age=23, ticket=Day Pass]
+    6. Visitor [id=5206, name=Audience Member 6, age=24, ticket=Day Pass]
+
+================================================================
+PART 6 - Managing the park
+================================================================
+  Mei Tanaka is now operating Ride Thunder Coaster (R1).
+  Mei Tanaka is now operating Show Dolphin Splash (S1).
+  Mei Tanaka is now operating Ride Sunset Ferris Wheel (R2).
+  Liam Chen (6001) joined the line of Ride Thunder Coaster (R1); 1 waiting.
+  Maya Singh (6002) joined the line of Ride Thunder Coaster (R1); 2 waiting.
+  Liam Chen (6001) joined the line of Show Dolphin Splash (S1); 1 waiting.
+  Maya Singh (6002) joined the line of Show Dolphin Splash (S1); 2 waiting.
+  Noah Fischer (6003) joined the line of Show Dolphin Splash (S1); 3 waiting.
+  Noah Fischer (6003) joined the line of Ride Sunset Ferris Wheel (R2); 1 waiting.
+
+-- Registering the attractions
+  Registered Ride Thunder Coaster (R1) in Sunshine Coast Adventure Park (capacity 2 per cycle).
+  Registered Show Dolphin Splash (S1) in Sunshine Coast Adventure Park (capacity 3 per cycle).
+  Registered Ride Sunset Ferris Wheel (R2) in Sunshine Coast Adventure Park (capacity 1 per cycle).
+  ! Ride Duplicate Id Ride (R1) was not registered: the id is already in use.
+
+-- Looking an attraction up directly by its identifier
+  findAttraction("S1") -> Show Dolphin Splash (S1)
+  No attraction with id "R99" is registered in Sunshine Coast Adventure Park.
+
+-- Serving the visitors
+  [CYCLE] Ride Thunder Coaster (R1) ran cycle 1 and served 2 visitor(s): Liam Chen (6001), Maya Singh (6002); 0 still waiting.
+  [CYCLE] Show Dolphin Splash (S1) ran cycle 1 and served 3 visitor(s): Liam Chen (6001), Maya Singh (6002), Noah Fischer (6003); 0 still waiting.
+  [CYCLE] Ride Sunset Ferris Wheel (R2) ran cycle 1 and served 1 visitor(s): Noah Fischer (6003); 0 still waiting.
+
+-- Seats served by each attraction
+  R1 Thunder Coaster -> 2 seat(s) served
+  R2 Sunset Ferris Wheel -> 1 seat(s) served
+  S1 Dolphin Splash -> 3 seat(s) served
+
+-- Distinct visitors across the park
+  seats served in total: 6
+  distinct visitors admitted: 3
+  the two numbers differ because 3 visit(s) were repeats of somebody already counted.
+
+================================================================
+PART 7 - Backing up and restoring the park
+================================================================
+  Olga Petrova is now operating Ride Thunder Coaster (R1).
+  Olga Petrova is now operating Show Dolphin Splash (S1).
+  Ana Silva (7001) joined the line of Ride Thunder Coaster (R1); 1 waiting.
+  Bilal Khan (7002) joined the line of Ride Thunder Coaster (R1); 2 waiting.
+  Cara Doyle (7003) joined the line of Ride Thunder Coaster (R1); 3 waiting.
+  [CYCLE] Ride Thunder Coaster (R1) ran cycle 1 and served 2 visitor(s): Ana Silva (7001), Bilal Khan (7002); 1 still waiting.
+  Cara Doyle (7003) joined the line of Show Dolphin Splash (S1); 1 waiting.
+  Dev Patel (7004) joined the line of Show Dolphin Splash (S1); 2 waiting.
+  [CYCLE] Show Dolphin Splash (S1) ran cycle 1 and served 2 visitor(s): Cara Doyle (7003), Dev Patel (7004); 0 still waiting.
+  Registered Ride Thunder Coaster (R1) in Backup Demo Park (capacity 2 per cycle).
+  Registered Show Dolphin Splash (S1) in Backup Demo Park (capacity 3 per cycle).
+
+-- The park before the backup
+Backup Demo Park | attractions=2 | seatsServed=4 | distinctVisitors=4
+  Ride Thunder Coaster (R1) | operator=Olga Petrova (id 701) | capacity=2 | cycles=1
+    waiting: Cara Doyle (id 7003)
+    history: Ana Silva (id 7001), Bilal Khan (id 7002)
+  Show Dolphin Splash (S1) | operator=Olga Petrova (id 701) | capacity=3 | cycles=1
+    waiting: (empty)
+    history: Cara Doyle (id 7003), Dev Patel (id 7004)
+
+-- Saving the park to "park-backup.csv"
+  Saved Backup Demo Park to "park-backup.csv": 2 attraction(s), 4 visitor(s), 4 served seat(s).
+
+-- Restoring the park into a new ThemePark object
+  Olga Petrova is now operating Show Dolphin Splash (S1).
+  Registered Show Dolphin Splash (S1) in Backup Demo Park (capacity 3 per cycle).
+  Olga Petrova is now operating Ride Thunder Coaster (R1).
+  Registered Ride Thunder Coaster (R1) in Backup Demo Park (capacity 2 per cycle).
+  Cara Doyle (7003) joined the line of Ride Thunder Coaster (R1); 1 waiting.
+  Cara Doyle (7003) was added to the visit history of Show Dolphin Splash (S1); history size 1.
+  Dev Patel (7004) was added to the visit history of Show Dolphin Splash (S1); history size 2.
+  Ana Silva (7001) was added to the visit history of Ride Thunder Coaster (R1); history size 1.
+  Bilal Khan (7002) was added to the visit history of Ride Thunder Coaster (R1); history size 2.
+  Restored Backup Demo Park from "park-backup.csv": 2 attraction(s), 4 distinct visitor(s), 4 served seat(s), 0 line(s) skipped.
+
+-- Comparing the original park with the restored one
+Backup Demo Park | attractions=2 | seatsServed=4 | distinctVisitors=4
+  Ride Thunder Coaster (R1) | operator=Olga Petrova (id 701) | capacity=2 | cycles=1
+    waiting: Cara Doyle (id 7003)
+    history: Ana Silva (id 7001), Bilal Khan (id 7002)
+  Show Dolphin Splash (S1) | operator=Olga Petrova (id 701) | capacity=3 | cycles=1
+    waiting: (empty)
+    history: Cara Doyle (id 7003), Dev Patel (id 7004)
+  attractions, operators, waiting lines and histories are identical: true
+
+-- Restoring from a file that does not exist
+[ERROR] The backup file "no-such-backup.csv" does not exist.
+  The park was not restored.
+  loadFromFile returned null, and the program carries on
+
+-- Restoring from a file with damaged records
+  Wrote "damaged-backup.csv" containing good, damaged and unknown records.
+[ERROR] Line 4 of "damaged-backup.csv" was skipped: a visitor record needs 5 values, found 3
+[ERROR] Line 5 of "damaged-backup.csv" was skipped: For input string: "not-a-number"
+  Surviving Operator is now operating Ride Survivor Ride (R10).
+  Registered Ride Survivor Ride (R10) in Damaged Park (capacity 2 per cycle).
+  Registered Show Survivor Show (S9) in Damaged Park (capacity 2 per cycle).
+[ERROR] Line 8 of "damaged-backup.csv" was skipped: unknown record type "X"
+  Noah Price (7101) joined the line of Ride Survivor Ride (R10); 1 waiting.
+  Noah Price (7101) was added to the visit history of Ride Survivor Ride (R10); history size 1.
+  Restored Damaged Park from "damaged-backup.csv": 2 attraction(s), 1 distinct visitor(s), 1 served seat(s), 3 line(s) skipped.
+  the good records were restored, the damaged ones were skipped:
+Damaged Park | attractions=2 | seatsServed=1 | distinctVisitors=1
+  Ride Survivor Ride (R10) | operator=Surviving Operator (id 7201) | capacity=2 | cycles=1
+    waiting: Noah Price (id 7101)
+    history: Noah Price (id 7101)
+  Show Survivor Show (S9) | operator=none | capacity=2 | cycles=0
+    waiting: (empty)
+    history: (empty)
+
+================================================================
+PART 8 - Running the park concurrently
+================================================================
+  Rosa Alvarez is now operating Ride Thunder Coaster (R1).
+  Rosa Alvarez is now operating Show Laser Show (S1).
+  Coaster Visitor 1 (8001) joined the line of Ride Thunder Coaster (R1); 1 waiting.
+  Coaster Visitor 2 (8002) joined the line of Ride Thunder Coaster (R1); 2 waiting.
+  Coaster Visitor 3 (8003) joined the line of Ride Thunder Coaster (R1); 3 waiting.
+  Coaster Visitor 4 (8004) joined the line of Ride Thunder Coaster (R1); 4 waiting.
+  Coaster Visitor 5 (8005) joined the line of Ride Thunder Coaster (R1); 5 waiting.
+  Coaster Visitor 6 (8006) joined the line of Ride Thunder Coaster (R1); 6 waiting.
+  Coaster Visitor 7 (8007) joined the line of Ride Thunder Coaster (R1); 7 waiting.
+  Coaster Visitor 8 (8008) joined the line of Ride Thunder Coaster (R1); 8 waiting.
+  Show Visitor 1 (8101) joined the line of Show Laser Show (S1); 1 waiting.
+  Show Visitor 2 (8102) joined the line of Show Laser Show (S1); 2 waiting.
+  Show Visitor 3 (8103) joined the line of Show Laser Show (S1); 3 waiting.
+  Show Visitor 4 (8104) joined the line of Show Laser Show (S1); 4 waiting.
+  Show Visitor 5 (8105) joined the line of Show Laser Show (S1); 5 waiting.
+  Show Visitor 6 (8106) joined the line of Show Laser Show (S1); 6 waiting.
+  Show Visitor 7 (8107) joined the line of Show Laser Show (S1); 7 waiting.
+  Show Visitor 8 (8108) joined the line of Show Laser Show (S1); 8 waiting.
+  Show Visitor 9 (8109) joined the line of Show Laser Show (S1); 9 waiting.
+  Registered Ride Thunder Coaster (R1) in Concurrent Demo Park (capacity 2 per cycle).
+  Registered Show Laser Show (S1) in Concurrent Demo Park (capacity 3 per cycle).
+
+-- Two attractions run at the same time on a pool of two worker threads
+  [pool-1-thread-1] starting Ride Thunder Coaster (R1) for 3 cycle(s).
+  [pool-1-thread-2] starting Show Laser Show (S1) for 3 cycle(s).
+  [CYCLE] Ride Thunder Coaster (R1) ran cycle 1 and served 2 visitor(s): Coaster Visitor 1 (8001), Coaster Visitor 2 (8002); 6 still waiting.
+  [CYCLE] Show Laser Show (S1) ran cycle 1 and served 3 visitor(s): Show Visitor 1 (8101), Show Visitor 2 (8102), Show Visitor 3 (8103); 6 still waiting.
+  [CYCLE] Ride Thunder Coaster (R1) ran cycle 2 and served 2 visitor(s): Coaster Visitor 3 (8003), Coaster Visitor 4 (8004); 4 still waiting.
+  [CYCLE] Show Laser Show (S1) ran cycle 2 and served 3 visitor(s): Show Visitor 4 (8104), Show Visitor 5 (8105), Show Visitor 6 (8106); 3 still waiting.
+  [CYCLE] Ride Thunder Coaster (R1) ran cycle 3 and served 2 visitor(s): Coaster Visitor 5 (8005), Coaster Visitor 6 (8006); 2 still waiting.
+  [CYCLE] Show Laser Show (S1) ran cycle 3 and served 3 visitor(s): Show Visitor 7 (8107), Show Visitor 8 (8108), Show Visitor 9 (8109); 0 still waiting.
+  [pool-1-thread-1] finished Ride Thunder Coaster (R1).
+  [pool-1-thread-2] finished Show Laser Show (S1).
+  all workers finished: true
+
+-- The park-wide total
+  total kept by the atomic counter: 15
+  total recounted from the visit histories: 15
+  the two totals agree: true
+
+-- What each attraction did while the other was running
+  Ride Thunder Coaster (R1) [capacityPerCycle=2, operator=Rosa Alvarez, waiting=2, served=6, cyclesRun=3] [underInspection=false, lastInspection=no inspection recorded yet]
+  Show Laser Show (S1) [capacityPerCycle=3, operator=Rosa Alvarez, waiting=0, served=9, cyclesRun=3]
+
+End of the demonstration.
