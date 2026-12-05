@@ -1,0 +1,16 @@
+# Compiled output
+out/
+*.class
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# Files produced when the simulation runs
+park-backup.csv
+damaged-backup.csv
+
+# OS files
+Thumbs.db
+.DS_Store
